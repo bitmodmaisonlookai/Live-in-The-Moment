@@ -125,4 +125,8 @@ public class PlayerMovement : MonoBehaviour
             Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
         }
     }
+    public void SyncFacingDirection()
+    {
+        facingRight = transform.localScale.x > 0;
+    }
 }

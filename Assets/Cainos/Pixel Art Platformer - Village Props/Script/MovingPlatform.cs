@@ -10,12 +10,12 @@ namespace Cainos.PixelArtPlatformer_VillageProps
 
     public class MovingPlatform : MonoBehaviour
     {
-        public float velocityInheritPercent = 0.8f;     
+        public float linearVelocityInheritPercent = 0.8f;     
 
         private List<Transform> onPlatformObjects;
 
         private Vector3 prevPos;
-        private Vector2 velocity;
+        private Vector2 linearVelocity;
 
         private void Start()
         {
@@ -25,12 +25,12 @@ namespace Cainos.PixelArtPlatformer_VillageProps
 
         private void FixedUpdate()
         {
-            velocity = (transform.position - prevPos) / Time.fixedDeltaTime;
+            linearVelocity = (transform.position - prevPos) / Time.fixedDeltaTime;
             prevPos = transform.position;
 
             foreach (Transform t in onPlatformObjects)
             {
-                t.Translate(velocity * Time.fixedDeltaTime);
+                t.Translate(linearVelocity * Time.fixedDeltaTime);
             }
         }
 
@@ -42,7 +42,7 @@ namespace Cainos.PixelArtPlatformer_VillageProps
                 if (onPlatformObjects.Contains(collision.transform)) return;
 
                 onPlatformObjects.Add(collision.transform);
-                if (collision.attachedRigidbody) collision.attachedRigidbody.velocity -= velocity * velocityInheritPercent;
+                if (collision.attachedRigidbody) collision.attachedRigidbody.linearVelocity -= linearVelocity * linearVelocityInheritPercent;
             }
         }
 
@@ -53,7 +53,7 @@ namespace Cainos.PixelArtPlatformer_VillageProps
                 if (onPlatformObjects.Contains(collision.transform) == false) return;
                 onPlatformObjects.Remove(collision.transform);
 
-                if (collision.attachedRigidbody) collision.attachedRigidbody.velocity += velocity * velocityInheritPercent;
+                if (collision.attachedRigidbody) collision.attachedRigidbody.linearVelocity += linearVelocity * linearVelocityInheritPercent;
             }
         }
     }

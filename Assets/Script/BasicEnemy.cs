@@ -70,7 +70,7 @@ public class BasicEnemy : Monsters , IDamageable
     private void Die()
     {
         Debug.Log($"{gameObject.name} ตายแล้ว!");
-        Destroy(gameObject);
+        gameObject.SetActive(false);
     }
 
     // ทำดาเมจใส่ Player เมื่อเดินชนกัน
@@ -81,5 +81,35 @@ public class BasicEnemy : Monsters , IDamageable
         {
             playerHealth.TakeDamage(contactDamage);
         }
+    }
+
+    public struct EnemyState
+    {
+        public Vector3 position;
+        public Vector3 scale;
+        public int currentHits;
+        public int moveDirection;
+        public bool isActive;
+    }
+
+    public EnemyState GetState()
+    {
+        return new EnemyState
+        {
+            position = transform.position,
+            scale = transform.localScale,
+            currentHits = currentHits,
+            moveDirection = moveDirection,
+            isActive = gameObject.activeSelf
+        };
+    }
+
+    public void RestoreState(EnemyState state)
+    {
+        gameObject.SetActive(state.isActive);
+        transform.position = state.position;
+        transform.localScale = state.scale;
+        currentHits = state.currentHits;
+        moveDirection = state.moveDirection;
     }
 }

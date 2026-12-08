@@ -9,11 +9,13 @@ public class GhostRecall : MonoBehaviour
 
     [Header("Player Reference")]
     [SerializeField] private Transform playerTransform;
+    private int savedHearts;
 
     [Header("Ghost Settings")]
     [SerializeField] private Color ghostColor = new Color(1f, 1f, 1f, 0.4f);
 
     private GameObject currentGhost;
+    private Dictionary<BasicEnemy, BasicEnemy.EnemyState> savedEnemies = new Dictionary<BasicEnemy, BasicEnemy.EnemyState>();
 
     private void Update()
     {
@@ -28,6 +30,14 @@ public class GhostRecall : MonoBehaviour
                 // เก็บทั้งตำแหน่งและทิศทางการหันหน้า (localScale)
                 saveStack.Push((playerTransform.position, playerTransform.localScale));
                 CreateGhost();
+                SaveAllEnemies();
+
+                PlayerHealth playerHealth = playerTransform.GetComponent<PlayerHealth>();
+                if (playerHealth != null)
+                {
+                    savedHearts = playerHealth.CurrentHearts;
+                }
+
                 Debug.Log("บันทึกจุดเซฟเรียบร้อย: " + playerTransform.position);
             }
             else
@@ -42,6 +52,11 @@ public class GhostRecall : MonoBehaviour
             if (saveStack.Count > 0)
             {
                 ReturnToSavePoint();
+                PlayerHealth playerHealth = playerTransform.GetComponent<PlayerHealth>();
+                if (playerHealth != null)
+                {
+                    playerHealth.SetHearts(savedHearts);
+                }
             }
             else
             {
@@ -56,6 +71,7 @@ public class GhostRecall : MonoBehaviour
             {
                 saveStack.Clear();
                 RemoveGhost();
+                savedEnemies.Clear();
                 Debug.Log("ลบจุดเซฟเก่าเรียบร้อย");
             }
         }
@@ -105,6 +121,30 @@ public class GhostRecall : MonoBehaviour
         if (rb != null)
         {
             rb.linearVelocity = Vector2.zero;
+        }
+
+        RestoreAllEnemies();
+    }
+
+    private void SaveAllEnemies()
+    {
+        savedEnemies.Clear();
+        // ค้นหามอนสเตอร์ทุกตัวในฉาก (รวมตัวที่ตาย/ถูกซ่อนอยู่ด้วย)
+        BasicEnemy[] enemies = FindObjectsByType<BasicEnemy>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (BasicEnemy enemy in enemies)
+        {
+            savedEnemies[enemy] = enemy.GetState();
+        }
+    }
+
+    private void RestoreAllEnemies()
+    {
+        foreach (var pair in savedEnemies)
+        {
+            if (pair.Key != null)
+            {
+                pair.Key.RestoreState(pair.Value);
+            }
         }
     }
 }

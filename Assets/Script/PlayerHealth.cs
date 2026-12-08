@@ -45,4 +45,10 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         Debug.Log("Player ตายแล้ว! (เตรียมเชื่อมกับหน้า Game Over ใน Phase 5)");
         // หมายเหตุ: สามารถเชื่อมระบบ Game Over หรือวาร์ปกลับจุดเซฟเพิ่มทีหลังได้
     }
+
+    public void SetHearts(int amount)
+    {
+        CurrentHearts = Mathf.Clamp(amount, 0, maxHearts);
+        Debug.Log($"คืนค่าหัวใจกลับเป็น: {CurrentHearts}/{maxHearts}");
+    }
 }

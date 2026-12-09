@@ -20,6 +20,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage4.unity
     guid: 8c574cb395f38134583c387e9a5dab9b
+  - enabled: 1
+    path: Assets/Scenes/Stage5.unity
+    guid: 6cc36d153ac89b24e984eb23458e1d12
+  - enabled: 1
+    path: Assets/Scenes/Victory.unity
+    guid: 345e94d75136f114ebe0be23d2c9cde4
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

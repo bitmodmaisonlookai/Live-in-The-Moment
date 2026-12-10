@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
@@ -7,12 +8,14 @@ public class ScenePortal : MonoBehaviour
     [Header("Scene Settings")]
     [Tooltip("ใส่ชื่อ Scene ด่านถัดไป (ถ้าเว้นว่างไว้ ระบบจะโหลดด่านถัดไปตามลำดับใน Build Profiles อัตโนมัติ)")]
     [SerializeField] private string nextSceneName;
+    [SerializeField] private float transitionDelay = 0.6f;
 
     private bool isPlayerInPortal = false;
+    private bool isTransitioning = false;
 
     private void Update()
     {
-        if (!isPlayerInPortal) return;
+        if (!isPlayerInPortal || isTransitioning) return;
 
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
@@ -20,7 +23,9 @@ public class ScenePortal : MonoBehaviour
         // กด Enter (หลัก หรือ Numpad) เพื่อไปด่านถัดไป
         if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
         {
-            LoadNextScene();
+            isTransitioning = true;
+            AudioManager.Instance?.PlayWarp();
+            StartCoroutine(LoadNextSceneWithDelay());
         }
     }
 
@@ -41,8 +46,10 @@ public class ScenePortal : MonoBehaviour
         }
     }
 
-    private void LoadNextScene()
+    private IEnumerator LoadNextSceneWithDelay()
     {
+        yield return new WaitForSeconds(transitionDelay);
+
         if (!string.IsNullOrEmpty(nextSceneName))
         {
             SceneManager.LoadScene(nextSceneName);

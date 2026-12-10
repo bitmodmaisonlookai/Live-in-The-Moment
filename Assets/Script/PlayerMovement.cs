@@ -5,10 +5,10 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement Settings")]
     public float moveSpeed = 5f;
-    public float jumpForce = 10f;
+    public float jumpForce = 11.5f;
 
     [Header("Attack Settings")]
-    public float attackDuration = 0.4f; // ปรับเวลาให้ตรงกับความยาวของ 1 ท่าฟันใน Inspector
+    public float attackDuration = 0.18f; // คงความเร็วในการฟันที่ปรับไว้
 
     [Header("Ground Check")]
     public Transform groundCheck;
@@ -21,7 +21,7 @@ public class PlayerMovement : MonoBehaviour
     private float moveInput;
     private bool facingRight = true;
     private float attackTimer = 0f;
-    private int comboStep = 0; // 0 = ไม่ได้ฟัน, 1 = Attack 1, 2 = Attack 2
+    private int comboStep = 0;
 
     void Start()
     {
@@ -44,7 +44,7 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        // 1. รับค่าการเดินซ้าย-ขวา (เดินได้เฉพาะตอนไม่ได้ฟันอยู่)
+        // 1. รับค่าการเดินซ้าย-ขวา (เดินได้เฉพาะตอนไม่ได้ฟันอยู่ ยืนนิ่งขณะฟันเหมือนเดิม)
         moveInput = 0f;
         if (attackTimer <= 0f && keyboard != null)
         {
@@ -61,16 +61,16 @@ public class PlayerMovement : MonoBehaviour
         if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            AudioManager.Instance?.PlayJump();
         }
 
         // 4. กดโจมตีคอมโบ 2 จังหวะ (คลิกซ้าย หรือ ปุ่ม J)
         bool attackPressed = (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
                              (keyboard != null && keyboard.jKey.wasPressedThisFrame);
-        if (attackPressed)
+        if (attackPressed && attackTimer <= 0.05f)
         {
             if (comboStep == 0)
             {
-                // ฟันครั้งที่ 1
                 comboStep = 1;
                 attackTimer = attackDuration;
                 moveInput = 0f;
@@ -78,9 +78,8 @@ public class PlayerMovement : MonoBehaviour
             }
             else if (comboStep == 1)
             {
-                // ฟันครั้งที่ 2 (ต่อคอมโบ)
                 comboStep = 2;
-                attackTimer += attackDuration; // บวกเวลาล็อกการเดินเพิ่มสำหรับท่าที่ 2
+                attackTimer = attackDuration;
                 moveInput = 0f;
                 anim.SetTrigger("Attack");
             }
@@ -104,7 +103,6 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        // สั่งเคลื่อนที่แนวนอนด้วยฟิสิกส์
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
     }
 
@@ -116,7 +114,6 @@ public class PlayerMovement : MonoBehaviour
         transform.localScale = scale;
     }
 
-    // วาดวงกลมสีแดงให้เห็นระยะเช็กพื้นในหน้า Scene
     void OnDrawGizmosSelected()
     {
         if (groundCheck != null)
@@ -125,6 +122,7 @@ public class PlayerMovement : MonoBehaviour
             Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
         }
     }
+
     public void SyncFacingDirection()
     {
         facingRight = transform.localScale.x > 0;

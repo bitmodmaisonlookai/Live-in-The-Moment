@@ -5,10 +5,10 @@ public class PlayerAttack : MonoBehaviour
 {
     [Header("Attack Settings")]
     [SerializeField] private Transform attackPoint; // จุดศูนย์กลางระยะฟันหน้าตัวละคร
-    [SerializeField] private float attackRange = 0.8f; // รัศมีวงกลม Hitbox
+    [SerializeField] private float attackRange = 0.9f; // ขยายรัศมีฟันเล็กน้อยให้โดนง่ายขึ้น
     [SerializeField] private LayerMask enemyLayers; // เลือก Layer ของมอนสเตอร์
     [SerializeField] private int attackDamage = 1; // ดาเมจ 1 ฮิตต่อครั้ง
-    [SerializeField] private float attackCooldown = 0.3f;
+    [SerializeField] private float attackCooldown = 0.18f; // ฟันได้ถี่และไวขึ้น
 
     private float nextAttackTime = 0f;
 
@@ -19,7 +19,6 @@ public class PlayerAttack : MonoBehaviour
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
 
-        // รองรับทั้งกด J หรือคลิกซ้าย (ปรับให้ตรงกับปุ่มฟันเดิมของคุณได้)
         bool attackPressed = (keyboard != null && keyboard.jKey.wasPressedThisFrame) ||
                              (mouse != null && mouse.leftButton.wasPressedThisFrame);
 
@@ -34,9 +33,9 @@ public class PlayerAttack : MonoBehaviour
     {
         if (attackPoint == null) return;
 
-        // ตรวจจับ Collider ทั้งหมดในระยะฟันที่อยู่ใน Layer ของศัตรู
+        AudioManager.Instance?.PlaySword();
+
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
-        Debug.Log("กดฟันแล้ว! เจอศัตรูในระยะ: " + hitEnemies.Length + " ตัว");
 
         foreach (Collider2D enemy in hitEnemies)
         {
@@ -48,7 +47,6 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    // วาดวงกลมสีแดงในหน้าต่าง Scene เพื่อช่วยกะระยะ Hitbox
     private void OnDrawGizmosSelected()
     {
         if (attackPoint == null) return;

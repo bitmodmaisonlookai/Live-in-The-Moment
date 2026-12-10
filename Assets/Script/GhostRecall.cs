@@ -111,6 +111,8 @@ public class GhostRecall : MonoBehaviour
         playerTransform.position = saved.position;
         playerTransform.localScale = saved.scale; // คืนค่าทิศทางการหันหน้าให้ตรงกับตอนเซฟ
 
+        AudioManager.Instance?.PlayReturn();
+
         PlayerMovement pm = playerTransform.GetComponent<PlayerMovement>();
         if (pm != null)
         {

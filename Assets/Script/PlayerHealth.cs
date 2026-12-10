@@ -6,6 +6,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     [SerializeField] private int maxHearts = 3; // ปรับเป็น 3 หรือ 4 ใน Inspector ได้
     [SerializeField] private float invincibleDuration = 1f; // ช่วงอมตะชั่วคราวหลังโดนตี กันเลือดลดรัว
 
+    [Header("UI Reference")]
+    [SerializeField] private GameOverUI gameOverUI;
+
     public int CurrentHearts { get; private set; }
     public int MaxHearts => maxHearts;
 
@@ -14,6 +17,12 @@ public class PlayerHealth : MonoBehaviour, IDamageable
     void Start()
     {
         CurrentHearts = maxHearts;
+
+        // ค้นหา GameOverUI ในฉากให้อัตโนมัติ หากยังไม่ได้ลากใส่ใน Inspector
+        if (gameOverUI == null)
+        {
+            gameOverUI = FindFirstObjectByType<GameOverUI>(FindObjectsInactive.Include);
+        }
     }
 
     void Update()
@@ -32,6 +41,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         CurrentHearts = Mathf.Max(0, CurrentHearts - amount);
         invincibleTimer = invincibleDuration;
 
+        AudioManager.Instance?.PlayCharacterHurt();
+
         Debug.Log($"Player โดนโจมตี! เหลือหัวใจ: {CurrentHearts}/{maxHearts}");
 
         if (CurrentHearts <= 0)
@@ -42,8 +53,16 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     private void Die()
     {
-        Debug.Log("Player ตายแล้ว! (เตรียมเชื่อมกับหน้า Game Over ใน Phase 5)");
-        // หมายเหตุ: สามารถเชื่อมระบบ Game Over หรือวาร์ปกลับจุดเซฟเพิ่มทีหลังได้
+        Debug.Log("Player ตายแล้ว!");
+
+        if (gameOverUI != null)
+        {
+            gameOverUI.ShowGameOver();
+        }
+        else
+        {
+            Debug.LogWarning("ไม่พบ GameOverUI ในฉากนี้ กรุณาตรวจสอบว่ามีหน้าต่าง Game Over อยู่ใน Canvas");
+        }
     }
 
     public void SetHearts(int amount)
